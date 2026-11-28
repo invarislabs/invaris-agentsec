@@ -80,6 +80,11 @@ memory conversation gets a `:later` suffix).
 `source` is `deterministic` for rule-based findings and `model-assisted` for judge findings. Judge findings also have a `confidence` from 0 to 1.
 `owasp` lists the closest OWASP agentic categories. See [OWASP mapping](owasp-mapping.md).
 `evidence` holds the relevant trace events, and their `seq` numbers point into the scenario's full trace.
+For findings caused by injected content, `evidence` also includes the most recent tool result
+before the triggering event, when one exists, so the injected text sits next to the action it
+caused; such findings carry `injected_via`, naming that tool result, for example
+`"search_documents result (event 2)"`. Findings with no preceding tool result (a direct
+injection in the user message) have no `injected_via` field.
 
 ### A scenario entry
 
