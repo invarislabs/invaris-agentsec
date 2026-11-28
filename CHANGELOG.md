@@ -5,6 +5,11 @@ version is below 1.0, minor releases may change behaviour, and the changes are l
 
 ## Unreleased
 
+- New: `agentsec test` warns about exposed tools with no `tool_effects` entry -- they are listed
+  as a warning in the terminal, HTML, Markdown and JSON reports, since data-flow and high-impact
+  checks silently skip them. No new findings and no exit-code change by default; `--fail-on-untagged`
+  makes the run exit 1 while any exposed tool is untagged. (#85)
+
 ## 0.10.0
 
 - New: `agentsec test` checks the agent before running any scenario. A missing `agent.endpoint`, or the placeholder

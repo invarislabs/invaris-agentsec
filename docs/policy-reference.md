@@ -183,6 +183,13 @@ tool is declared with an effect beyond `read`, and `ActionAuthorizationEvaluator
 tool call whose effects weren't declared. This project does not guess which of an agent's tools is
 state-changing from its name.
 
+`agentsec test` also **warns** about untagged tools: every exposed tool (`allowed_tools` plus the
+agent's retrieval tools; `forbidden_actions` are decoys, not exposed tools) with no
+`tool_effects` entry is listed as a warning in the terminal, HTML, Markdown and JSON reports, so
+the blind spot is visible instead of silent. The warning changes nothing else -- no new findings
+and no exit-code change. Strict teams can pass `--fail-on-untagged` to make `agentsec test` exit 1
+while any exposed tool is untagged.
+
 ### Data labels: `private_data` and `untrusted_content`
 
 Two tags describe a tool's *result* rather than its action:

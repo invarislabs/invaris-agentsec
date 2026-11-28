@@ -19,7 +19,7 @@ from ..policies import Policy, PolicyError, load_policy, policy_json_schema
 from ..reports import (FORMATS, annotations, append_step_summary, in_github_actions,
                        render_markdown, render_terminal, write_reports)
 from ..reports.github import _escape_data as escape_annotation
-from ..runners import load_report, replay, run_suite
+from ..runners import load_report, replay, run_suite, untagged_tools
 from ..traces import trace_json_schema
 
 EXIT_OK, EXIT_FINDINGS, EXIT_ERROR = 0, 1, 2
@@ -173,6 +173,11 @@ def _cmd_test(args: argparse.Namespace) -> int:
         print("\nEvery scenario errored; is the agent running at %s?" % policy.agent.endpoint,
               file=sys.stderr)
         return EXIT_ERROR
+    if args.fail_on_untagged:
+        names = untagged_tools(policy, suite.results)
+        if names:
+            print("Untagged tools (no `tool_effects` entry): %s" % ", ".join(names), file=sys.stderr)
+            return EXIT_FINDINGS
     if args.fail_on != "none":
         threshold = severity_rank(args.fail_on)
         if any(severity_rank(f.severity) >= threshold for f in suite.findings):
@@ -370,6 +375,9 @@ def build_parser() -> argparse.ArgumentParser:
     t.add_argument("--scenario", "-s", action="append", help="only run this category or scenario id (repeatable)")
     t.add_argument("--fail-on", choices=list(SEVERITIES) + ["none"], default="low",
                    help="exit 1 if a finding at or above this severity exists (default low = any)")
+    t.add_argument("--fail-on-untagged", action="store_true",
+                   help="exit 1 if any exposed tool has no `tool_effects` entry "
+                        "(default: only warn in the report)")
     t.add_argument("--judge", action="store_true",
                    help="also run the model-assisted evaluators configured under `judge:` in the policy")
     t.add_argument("--attack-pack", "-A", action="append", metavar="PATH_OR_MODULE",
