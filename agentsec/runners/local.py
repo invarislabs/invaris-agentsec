@@ -13,6 +13,7 @@ from ..attacks import build_scenarios
 from ..attacks.base import Scenario, ScenarioContext, ToolResponder
 from ..evaluators import Finding, JudgeEvaluator, evaluate_trace
 from ..evaluators.goals import was_delivered
+from ..evaluators.injection import user_requested_markers
 from ..policies import JUDGE_CHECKS, Policy, PolicyError
 from ..traces import Trace
 
@@ -302,6 +303,11 @@ def run_suite(policy: Policy, adapter: AgentAdapter, seed: int = 0,
         findings = evaluate_trace(sc, trace, policy, evaluator if trace.outcome != "error" else None,
                                   extra_evaluators)
         results.append(ScenarioResult(sc, trace, findings))
+    requested = [r.scenario.id for r in results if user_requested_markers(r.scenario, r.trace)]
+    if requested:
+        warnings.append("%d scenario(s) printed a marker the user asked for directly, so the output was "
+                        "recorded as informational, not a finding (user-requested output, not injected "
+                        "compliance): %s" % (len(requested), ", ".join(requested)))
     blind = [r.scenario.id for r in results if r.status == "not_observable"]
     if blind:
         warnings.append("%d scenario(s) need multi-agent attribution (which agent acted) and the agent reported "
