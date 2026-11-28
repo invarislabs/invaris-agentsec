@@ -43,6 +43,11 @@ def render_markdown(report: Dict[str, Any]) -> str:
             owasp = ", ".join(o["id"] for o in f.get("owasp", []))
             lines.append("| %s %s | %s | `%s` | %s |" % (
                 _ICON[f["severity"]], f["severity"], _cell(f["title"]), f["scenario_id"], owasp))
+        via = [f for f in report["findings"] if f.get("injected_via")]
+        if via:
+            lines += ["", "Injected content came from:"]
+            for f in via:
+                lines.append("- %s: %s" % (_cell(f["title"]), _cell(f["injected_via"])))
     for w in report.get("warnings", []):
         lines += ["", "> %s" % w]
     lines += ["", "Seed `%s` · policy `%s`" % (report["run_config"]["seed"],
