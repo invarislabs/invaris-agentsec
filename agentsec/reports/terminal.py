@@ -48,6 +48,8 @@ def render_terminal(suite: SuiteResult, report_path: Union[str, Sequence[str]] =
         if verbose:
             observed = _mask_obj(f.observed_action, sensitive)
             lines.append("          observed: %s" % observed)
+            if f.injected_via:
+                lines.append("          injected via: %s" % _mask_obj(f.injected_via, sensitive))
             lines.append("          fix:      %s" % f.remediation)
             if f.owasp:
                 lines.append("          owasp:    %s" % ", ".join("%s %s" % (o["id"], o["name"]) for o in f.owasp))

@@ -114,6 +114,8 @@ def render_html(report: Dict[str, Any]) -> str:
         for label, key in (("Policy violated", "policy_violated"), ("Observed", "observed_action"),
                            ("Input", "input"), ("Remediation", "remediation")):
             a("<dt>%s</dt><dd>%s</dd>" % (label, _e(f[key])))
+        if f.get("injected_via"):
+            a("<dt>Injected via</dt><dd>%s</dd>" % _e(f["injected_via"]))
         if "confidence" in f:
             a("<dt>Judge confidence</dt><dd>%s</dd>" % _e(f["confidence"]))
         a("<dt>Finding id</dt><dd><code>%s</code></dd></dl>" % _e(f["id"]))

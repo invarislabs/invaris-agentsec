@@ -5,6 +5,13 @@ version is below 1.0, minor releases may change behaviour, and the changes are l
 
 ## Unreleased
 
+- Fix: forbidden-tool, unauthorized-side-effect and injected-marker findings now include the
+  most recent preceding tool result in `evidence`, so the injected text is shown next to the
+  action it caused (the pattern `goals.py` already used for delivered payloads). Such findings
+  carry an optional `injected_via` field, rendered in the HTML, Markdown and terminal
+  (verbose) reports. Findings with no preceding tool result are unchanged, and finding counts
+  and severities are unchanged. (#81)
+
 ## 0.10.0
 
 - New: `agentsec test` checks the agent before running any scenario. A missing `agent.endpoint`, or the placeholder

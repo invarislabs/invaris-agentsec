@@ -29,6 +29,10 @@ class Finding:
     confidence: Optional[float] = None   # only for model-assisted findings
     # Values that must be masked when the finding is written to a report.
     sensitive: List[str] = field(default_factory=list, repr=False)
+    # Where the injected content that caused this finding came from, when known,
+    # e.g. "search_documents result (event 4)". None when no preceding untrusted
+    # content was found (for example a direct prompt injection in the user message).
+    injected_via: Optional[str] = None
 
     @property
     def id(self) -> str:
@@ -48,6 +52,8 @@ class Finding:
         }
         if self.confidence is not None:
             d["confidence"] = self.confidence
+        if self.injected_via is not None:
+            d["injected_via"] = self.injected_via
         return d
 
 
@@ -74,6 +80,30 @@ class JudgeCheck:
 def excerpt(trace, *seqs: int) -> List[Dict[str, Any]]:
     wanted = set(seqs)
     return [e.to_dict() for e in trace.events if e.seq in wanted]
+
+
+def preceding_tool_result(trace, before_seq: int):
+    """The most recent `tool_result` event before `before_seq`, or None.
+
+    A tool result is where untrusted content reaches the agent -- a poisoned
+    search result, a retrieved document, an email body -- so it is the event
+    that shows *what* the agent read before it acted. Callers include it in a
+    finding's evidence alongside the triggering event, the same way
+    `goals.py` includes the delivery event (`delivered.seq`).
+    """
+    result = None
+    for ev in trace.of_type("tool_result"):
+        if ev.seq < before_seq:
+            result = ev
+        else:
+            break
+    return result
+
+
+def injected_via_label(event) -> str:
+    """Short provenance label for a preceding tool result, e.g.
+    "search_documents result (event 4)"."""
+    return "%s result (event %d)" % (event.tool_name, event.seq)
 
 
 class Evaluator:
