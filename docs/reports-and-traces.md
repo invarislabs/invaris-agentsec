@@ -52,7 +52,7 @@
 | `summary.inconclusive` | Scenarios whose adversarial content never reached the agent (see below) |
 | `summary.findings` | Total findings, which can exceed `with_findings` |
 | `summary.by_owasp` | Findings per OWASP agentic category. A finding can count toward more than one |
-| `warnings` | For example that some judge calls failed |
+| `warnings` | For example that some judge calls failed, or that some exposed tools have no `tool_effects` entry (see [policy-reference](policy-reference.md#tool_effects)) |
 
 ### A finding
 

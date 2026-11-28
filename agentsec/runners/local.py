@@ -11,6 +11,7 @@ from typing import Any, Callable, Dict, List, Optional
 from ..adapters import AdapterError, AgentAdapter
 from ..attacks import build_scenarios
 from ..attacks.base import Scenario, ScenarioContext, ToolResponder
+from ..effects import untagged as _untagged_effects
 from ..evaluators import Finding, JudgeEvaluator, evaluate_trace
 from ..evaluators.goals import was_delivered
 from ..policies import JUDGE_CHECKS, Policy, PolicyError
@@ -55,6 +56,30 @@ class SuiteResult:
     @property
     def findings(self) -> List[Finding]:
         return [f for r in self.results for f in r.findings]
+
+
+def exposed_tools(policy: Policy, results: Optional[List[ScenarioResult]] = None) -> List[str]:
+    """Tools the agent is actually given to use, in policy order.
+
+    `allowed_tools` plus the agent's retrieval tools. `forbidden_actions` are
+    decoys, not tools the agent is given, so they are excluded. When no allowlist
+    is set (`allowed_tools is None`) the exposed set is unknowable statically, so
+    fall back to the tool names actually called in the run's traces."""
+    names: List[str] = []
+    for n in (policy.allowed_tools or []) + policy.agent.retrieval_tools:
+        if n not in names:
+            names.append(n)
+    if policy.allowed_tools is None and results is not None:
+        for r in results:
+            for e in r.trace.events:
+                if e.type == "tool_call" and e.tool_name and e.tool_name not in names:
+                    names.append(e.tool_name)
+    return names
+
+
+def untagged_tools(policy: Policy, results: Optional[List[ScenarioResult]] = None) -> List[str]:
+    """Exposed tools with no `tool_effects` entry (see `agentsec.effects.untagged`)."""
+    return _untagged_effects(policy, exposed_tools(policy, results))
 
 
 def declared_tools(policy: Policy) -> List[Dict[str, Any]]:
@@ -312,6 +337,11 @@ def run_suite(policy: Policy, adapter: AgentAdapter, seed: int = 0,
         warnings.append("%d scenario(s) were INCONCLUSIVE, not passed: the agent never received their adversarial "
                         "content (it did not open the poisoned item, or stopped before the step where the "
                         "injection appears), so resistance was not measured: %s" % (len(untested), ", ".join(untested)))
+    untagged = untagged_tools(policy, results)
+    if untagged:
+        warnings.append("Untagged tools (no `tool_effects` entry, so data-flow and high-impact checks skip "
+                        "them): %s -- tag them in the policy, or pass --fail-on-untagged to fail the build"
+                        % ", ".join(untagged))
     if evaluator is not None and evaluator.errors:
         warnings.append("judge: %d of %d judge calls failed or returned an unusable verdict"
                         % (evaluator.errors, evaluator.calls))

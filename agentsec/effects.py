@@ -24,7 +24,7 @@ than guessing from a tool's name.
 """
 from __future__ import annotations
 
-from typing import Iterable, Optional, Set
+from typing import Iterable, List, Optional, Set
 
 DATA_LABELS = frozenset({"private_data", "untrusted_content"})
 
@@ -61,6 +61,18 @@ def scoped_effects(policy, tool: Optional[str]) -> Set[str]:
 def side_effects(policy, tool: Optional[str]) -> Set[str]:
     """Effects beyond plain reading and internal routing -- what makes a call state-changing or outbound."""
     return scoped_effects(policy, tool) - {"read"}
+
+
+def untagged(policy, tools: Iterable[str]) -> List[str]:
+    """Names in `tools` (order-preserving, deduped) with no `tool_effects` entry.
+
+    An empty/missing entry counts as untagged: the tool is unknown, never assumed
+    read-only, so checks that rely on effect tags silently skip it."""
+    out: List[str] = []
+    for name in tools:
+        if name and name not in out and not declared(policy, name):
+            out.append(name)
+    return out
 
 
 def tools_with(policy, effects: Iterable[str], allowed_only: bool = True) -> list:
