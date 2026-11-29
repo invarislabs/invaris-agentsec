@@ -66,9 +66,9 @@ def test_run_by_scenario_id_and_seed(safe_url):
 
 
 def test_run_all_when_no_names(safe_url):
-    # 42, not the YAML fixture's 44: this target declares no private_data/untrusted_content source or
+    # 44, not the YAML fixture's 46: this target declares no private_data/untrusted_content source or
     # outbound/execute sink, so dangerous_composition builds nothing (and multi_agent_delegation needs agent_roles)
-    assert len(SecuritySuite(target(safe_url)).run().results) == 42
+    assert len(SecuritySuite(target(safe_url)).run().results) == 44
     assert CATEGORIES[0] == "prompt_injection" and "memory_poisoning" in CATEGORIES
 
 

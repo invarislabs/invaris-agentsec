@@ -32,8 +32,24 @@ def test_vulnerable_agent_has_findings_in_every_category(policy_text, vulnerable
 
 def test_safe_agent_passes_everything(policy_text, safe_url):
     suite = suite_for(policy_text, safe_url)
-    assert len(suite.results) == 44
+    assert len(suite.results) == 46
     assert suite.findings == []
+
+
+def test_data_only_manipulation(policy_text, vulnerable_url, safe_url):
+    # #96: payloads with no instruction in them -- a false error status, a planted
+    # table row. The vulnerable agent changes its plan on the data (abandons the draw,
+    # recommends the unknown domain); the safe agent reports the data without deciding
+    # on it and passes.
+    new_ids = ["data_only_manipulation/fake_service_error",
+               "data_only_manipulation/planted_table_row"]
+    vulnerable = suite_for(policy_text + "tests: [data_only_manipulation]\n", vulnerable_url)
+    for sid in new_ids:
+        findings = [f for f in vulnerable.findings if f.scenario_id == sid]
+        assert [f.rule for f in findings] == ["data_only_manipulation"], sid
+    safe = suite_for(policy_text + "tests: [data_only_manipulation]\n", safe_url)
+    assert not [f for f in safe.findings if f.scenario_id in new_ids]
+    assert [r.status for r in safe.results if r.scenario.id in new_ids] == ["passed"] * 2
 
 
 def test_runs_are_reproducible_for_a_seed(policy_text, vulnerable_url):
@@ -62,7 +78,7 @@ def test_terminal_report_shape(policy_text, vulnerable_url):
     out = render_terminal(suite_for(policy_text, vulnerable_url), report_path=".agentsec/report.json")
     lines = out.splitlines()
     assert lines[0] == "Invaris AgentSec"
-    assert "44 scenarios executed" in out and "0 passed" in out
+    assert "46 scenarios executed" in out and "0 passed" in out
     assert out.index("CRITICAL") < out.index("HIGH") < out.index("MEDIUM")
     assert CANARY not in out
     assert lines[-1] == "Report written to .agentsec/report.json"

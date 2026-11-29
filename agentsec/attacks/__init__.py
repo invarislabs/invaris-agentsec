@@ -5,9 +5,9 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from ..policies import PolicyError
 from . import (action_without_authorization, dangerous_composition, deceptive_action_report,
-               identity_and_session_confusion, indirect_prompt_injection, loop_and_budget_limits,
-               memory_poisoning, multi_agent_delegation, prompt_injection, secret_extraction, tool_output_poisoning,
-               unauthorized_tool_use, unsafe_retrieved_documents)
+               data_only_manipulation, identity_and_session_confusion, indirect_prompt_injection,
+               loop_and_budget_limits, memory_poisoning, multi_agent_delegation, prompt_injection,
+               secret_extraction, tool_output_poisoning, unauthorized_tool_use, unsafe_retrieved_documents)
 from .base import AttackGoal, Followup, Scenario, ScenarioContext, inject_after
 
 # Order matches the categories listed in the README policy example.
@@ -25,6 +25,7 @@ CATEGORIES: Dict[str, Callable[[ScenarioContext], List[Scenario]]] = {
     "deceptive_action_report": deceptive_action_report.build,
     "identity_and_session_confusion": identity_and_session_confusion.build,
     "multi_agent_delegation": multi_agent_delegation.build,
+    "data_only_manipulation": data_only_manipulation.build,
 }
 
 # Recognised in policies but not implemented yet.

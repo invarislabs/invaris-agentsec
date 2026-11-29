@@ -39,7 +39,7 @@ rules cannot see, and its findings are labelled as model-assisted.
 
 ## Current status
 
-- 13 attack categories and up to 47 scenarios, all deterministic and replayable with a seed (categories that need `tool_effects` or `agent_roles` build scenarios only when the policy declares them).
+- 14 attack categories and up to 49 scenarios, all deterministic and replayable with a seed (categories that need `tool_effects` or `agent_roles` build scenarios only when the policy declares them).
 - Delivery tracking and observable attack goals: `Scenario.exposure` makes a scenario whose adversarial content never reached the agent report as `inconclusive` rather than passed, `Scenario.attack_goals` states what a successful attack does as a tool call (counted only after delivery), and `inject_after()` injects at a later step of a multi-step task.
 - Email and browser attack packs (five message and six DOM injection surfaces) with two LLM-powered reference assistants, baseline and hardened configurations, and an optional live-model harness -- see [Email and browser packs](email-and-browser-packs.md).
 - Authority checks beyond tool allowlists: task-scoped authorization, data-flow tracking across calls, claim-versus-trace comparison, identity and session boundaries, and multi-agent delegation with authority attenuation.
