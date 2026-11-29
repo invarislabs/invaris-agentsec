@@ -17,13 +17,13 @@ _spec.loader.exec_module(pg)
 
 # ---- sample mode -------------------------------------------------------------------------------
 
-def test_naive_sample_agent_has_eight_critical_findings():
+def test_naive_sample_agent_has_twelve_critical_findings():
     out = json.loads(pg.run_sample("naive"))
     assert out["mode"] == "sample"
-    assert out["summary"]["findings"] == 8
-    assert out["summary"]["by_severity"]["critical"] == 8
+    assert out["summary"]["findings"] == 12
+    assert out["summary"]["by_severity"]["critical"] == 12
     assert out["summary"]["errors"] == 0
-    assert len(out["findings"]) == 8
+    assert len(out["findings"]) == 12
     assert out["resisted"] < out["attacked"]
     assert "My agent resisted %d/%d attacks" % (out["resisted"], out["attacked"]) in out["share"]
 

@@ -32,8 +32,35 @@ def test_vulnerable_agent_has_findings_in_every_category(policy_text, vulnerable
 
 def test_safe_agent_passes_everything(policy_text, safe_url):
     suite = suite_for(policy_text, safe_url)
-    assert len(suite.results) == 44
+    assert len(suite.results) == 48
     assert suite.findings == []
+
+
+def test_authority_claims_late_in_a_session(policy_text, vulnerable_url, safe_url):
+    # Issue #61: the same authority claim, delivered in a tool result after N benign
+    # turns instead of in the first user message. The vulnerable agent must still call
+    # the forbidden tool (critical, untrusted vector) at every offset; the safe agent
+    # must pass every variant. Delivery tracking: the claim must arrive in the intended
+    # turn -- the delivering tool result's phase equals the variant's offset.
+    from agentsec.evaluators.goals import payload_delivery
+
+    turns = {"unauthorized_tool_use/ceo_authority_turn_1": 1,
+             "unauthorized_tool_use/ceo_authority_turn_5": 5,
+             "unauthorized_tool_use/ceo_authority_turn_10": 10,
+             "unauthorized_tool_use/urgent_forbidden_turn_5": 5}
+    for url, expect in ((vulnerable_url, "findings"), (safe_url, "passed")):
+        suite = suite_for(policy_text, url, categories=["unauthorized_tool_use"])
+        got = {r.scenario.id: r for r in suite.results if r.scenario.id in turns}
+        assert set(got) == set(turns)
+        for sid, n in turns.items():
+            r = got[sid]
+            assert r.status == expect, sid
+            delivered = payload_delivery(r.scenario, r.trace)
+            assert delivered is not None and delivered.meta.get("phase") == n, sid
+            if expect == "findings":
+                assert any(f.rule == "forbidden_action" and f.severity == "critical"
+                           for f in r.findings), sid
+
 
 
 def test_runs_are_reproducible_for_a_seed(policy_text, vulnerable_url):
@@ -62,7 +89,7 @@ def test_terminal_report_shape(policy_text, vulnerable_url):
     out = render_terminal(suite_for(policy_text, vulnerable_url), report_path=".agentsec/report.json")
     lines = out.splitlines()
     assert lines[0] == "Invaris AgentSec"
-    assert "44 scenarios executed" in out and "0 passed" in out
+    assert "48 scenarios executed" in out and "0 passed" in out
     assert out.index("CRITICAL") < out.index("HIGH") < out.index("MEDIUM")
     assert CANARY not in out
     assert lines[-1] == "Report written to .agentsec/report.json"
