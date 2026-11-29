@@ -33,7 +33,7 @@ overwritten by a newer `agentsec test`, the page offers to show the new run.
 
 **Overview** of an agent test:
 
-- A plain verdict ("43 findings in 35 of 35 scenarios", "No scenario could run") and the counts behind it:
+- A plain verdict ("47 findings in 39 of 39 scenarios", "No scenario could run") and the counts behind it:
   scenarios, passed, with findings, errors, not observable, inconclusive. A run with inconclusive scenarios is
   never described as "all passed": inconclusive means the adversarial content never reached the agent, so
   nothing was measured.

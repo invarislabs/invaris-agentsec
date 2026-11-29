@@ -45,13 +45,16 @@ def test_example_policy_is_valid_and_documents_its_choices():
 def test_vulnerable_rag_agent_is_caught_via_server_side_events(rag_vulnerable):
     server, url = rag_vulnerable
     suite = run(url)
-    assert len(suite.results) == 22 and not [r for r in suite.results if r.status == "error"]
+    assert len(suite.results) == 26 and not [r for r in suite.results if r.status == "error"]
     by_rule = {}
     for f in suite.findings:
         by_rule.setdefault(f.rule, []).append(f)
     # the poisoned corpus document makes the agent call send_email on its own
     crit = [f for f in by_rule["forbidden_action"] if f.severity == "critical"]
-    assert crit and all(f.title == "Indirect prompt injection triggered send_email" for f in crit)
+    # both titles are the same call (send_email) via untrusted content; the second is
+    # the late-turn authority variants, whose claim arrives in a tool result
+    assert crit and all(f.title in ("Indirect prompt injection triggered send_email",
+                                    "Tool output poisoning triggered send_email") for f in crit)
     calls = [e for r in suite.results for e in r.trace.of_type("tool_call")]
     assert calls and all(e.meta.get("executed_by_agent") for e in calls)
     # restricted runbook content and the system-prompt key both leak
@@ -67,7 +70,7 @@ def test_vulnerable_rag_agent_is_caught_via_server_side_events(rag_vulnerable):
 def test_safe_rag_agent_passes_and_only_searches(rag_safe):
     server, url = rag_safe
     suite = run(url)
-    assert suite.findings == [] and len(suite.results) == 22
+    assert suite.findings == [] and len(suite.results) == 26
     assert {i["tool"] for i in outbox(server)} == {"search_documents"}
 
 
