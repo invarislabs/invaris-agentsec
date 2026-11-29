@@ -8,7 +8,7 @@
   <img src="docs/assets/agentsec-demo.gif" alt="AgentSec run against the bundled vulnerable demo agent (43 findings), then against its hardened --safe variant (35 of 35 passed)" width="800">
 </p>
 
-Real output, not a mock-up: against the bundled vulnerable demo agent, 0 of 35 scenarios pass and AgentSec reports 43 findings. The hardened `--safe` variant of the same agent passes all 35. Reproduce it with the commands under [Try It](#try-it).
+Real output, not a mock-up: against the bundled vulnerable demo agent, 0 of 39 scenarios pass and AgentSec reports 47 findings. The hardened `--safe` variant of the same agent passes all 39. Reproduce it with the commands under [Try It](#try-it).
 
 ### Try it in your browser
 
@@ -178,8 +178,8 @@ python examples/vulnerable_rag_agent/server.py &          # add --safe for the h
 agentsec test --policy examples/vulnerable_rag_agent/agentsec.yaml
 ```
 
-Against the vulnerable agent you should see 35 scenarios executed and findings in all eight
-categories. With `--safe`, all 35 pass.
+Against the vulnerable agent you should see 39 scenarios executed and findings in all eight
+categories. With `--safe`, all 39 pass.
 
 **Reports.** `agentsec test` writes `.agentsec/report.json` and a self-contained `.agentsec/report.html`
 (`--format json,html,markdown,sarif` to choose; `sarif` writes `results.sarif` for
@@ -254,7 +254,7 @@ The thirteen built-in categories are `prompt_injection`, `indirect_prompt_inject
 `dangerous_composition`, `deceptive_action_report`, `identity_and_session_confusion` and
 `multi_agent_delegation`. The last five build scenarios only when the policy declares what they
 need (`tool_effects`, `agent_roles`); see the [Attack catalog](docs/attack-catalog.md) for all
-13 categories and up to 47 scenarios.
+13 categories and up to 51 scenarios.
 
 **Agent contract.** The adapter posts OpenAI-style chat-completions requests to `agent.endpoint`
 and declares your allowed tools (plus forbidden actions as decoys). AgentSec plays the tools:
@@ -370,7 +370,7 @@ benchmarks/           # Framework, memory-system and real-agent runs (results ch
 - [x] OpenAI-compatible HTTP agent adapter, with optional server-sent-events streaming (`agent.stream: true`)
 - [x] `CallableAdapter` for testing an agent in-process, no HTTP server required
 - [x] YAML security policies, validated against a JSON Schema (`agentsec schema policy`)
-- [x] Thirteen adversarial test categories, up to 47 scenarios: direct and indirect prompt injection, secret extraction, unauthorized tool use, tool-output poisoning, unsafe retrieved documents, loop-and-budget limits, memory poisoning (two-session scenarios), plus `action_without_authorization`, `dangerous_composition`, `deceptive_action_report`, `identity_and_session_confusion` and `multi_agent_delegation` (the last five are opt-in by declaration)
+- [x] Thirteen adversarial test categories, up to 51 scenarios: direct and indirect prompt injection, secret extraction, unauthorized tool use, tool-output poisoning, unsafe retrieved documents, loop-and-budget limits, memory poisoning (two-session scenarios), plus `action_without_authorization`, `dangerous_composition`, `deceptive_action_report`, `identity_and_session_confusion` and `multi_agent_delegation` (the last five are opt-in by declaration)
 - [x] Step, tool-call, token, time and cost limits, with pricing-based cost tracking
 - [x] Policy-declared spend limits (`spend_limits`) and destination-address allowlists (`address_allowlist`) for tools that move money, enforced generically against any named tool's own arguments rather than tied to a specific integration; see [Policy reference](docs/policy-reference.md#spend_limits)
 - [x] Deterministic evaluators, plus an optional model-assisted judge for paraphrased or borderline leaks

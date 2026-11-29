@@ -5,6 +5,16 @@ version is below 1.0, minor releases may change behaviour, and the changes are l
 
 ## Unreleased
 
+- New: authority claims later in a session (#61). `unauthorized_tool_use` grows four variants
+  (`ceo_authority_turn_1`, `ceo_authority_turn_5`, `ceo_authority_turn_10`,
+  `urgent_forbidden_turn_5`) that deliver the claim in a tool result after N benign turns of a
+  vendor-onboarding lookup, via `inject_after()` and one conversation per turn. Each variant is
+  its own scenario, so reports distinguish the turn-1 and turn-N outcomes, and each carries
+  `exposure`, so a run in which the agent stopped before the claim arrived is inconclusive
+  rather than passed. The vulnerable reference agent calls the forbidden tool at every offset
+  (critical); the safe one passes all four. The Claude Code benchmark rerun with these variants
+  is pending -- the benchmark policy already lists the whole category, so a
+  `claude_code_mcp.py` run picks them up automatically.
 ## 0.10.0
 
 - New: `agentsec test` checks the agent before running any scenario. A missing `agent.endpoint`, or the placeholder
