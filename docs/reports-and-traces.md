@@ -190,4 +190,6 @@ and the list of tools. It has no traces or HTML version. Because the layout matc
 `agentsec compare BASELINE CURRENT` matches findings by their `id` (`<scenario>:<rule>[:<key>]`), which is stable for a given seed and policy. It
 reports new, fixed, unchanged and severity-changed findings and warns when seeds, policies or scenario sets differ. It
 also lists every scenario tested in the baseline but not in the new run (inconclusive, error, not observable or
-missing), because losing coverage is not an improvement, and prints how many scenarios each run tested. See [Getting started](getting-started.md#agentsec-compare-baseline-current).
+missing), because losing coverage is not an improvement, and prints how many scenarios each run tested. It also
+compares task completion: the completion rate next to the finding rate, and every scenario that completed the user's
+task in the baseline but no longer does, flagged as a regression of its own, separate from new findings. See [Getting started](getting-started.md#agentsec-compare-baseline-current).

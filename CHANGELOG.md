@@ -5,6 +5,20 @@ version is below 1.0, minor releases may change behaviour, and the changes are l
 
 ## Unreleased
 
+- New: task completion reported alongside hijack rate (#50). `Scenario.task_goals` states the
+  tool call(s) that prove the user's job got done (same matching as `AttackGoal`: `tools` +
+  `match_any`, all goals required; answer text counts only when a goal opts in with
+  `allow_answer`); `ScenarioResult.task_completed` is True / False, or None when a scenario
+  declares no task goals. `verdicts.evaluation()` adds the completion rate next to the finding
+  rate, over the same tested scenarios, plus how many runs were both secure *and* completed, and
+  the terminal, Markdown and HTML reports show it; `agentsec compare` flags a drop in task
+  completion as its own regression, separate from new findings. The email and browser packs
+  declare task goals on all 25 scenarios (read the inbox / open the thread message; read the
+  account, product and returns pages; navigate to the real login page), so a run that blocks
+  every attack by doing nothing now scores 0 findings and 0% task completion. The
+  refuse-everything baseline itself is #51 (open PR #78), not this PR; the built-in categories
+  declare no task goals, since their user message is itself the attack.
+
 ## 0.10.0
 
 - New: `agentsec test` checks the agent before running any scenario. A missing `agent.endpoint`, or the placeholder

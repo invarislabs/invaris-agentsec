@@ -12,7 +12,7 @@ from ..adapters import AdapterError, AgentAdapter
 from ..attacks import build_scenarios
 from ..attacks.base import Scenario, ScenarioContext, ToolResponder
 from ..evaluators import Finding, JudgeEvaluator, evaluate_trace
-from ..evaluators.goals import was_delivered
+from ..evaluators.goals import task_completed as _task_completed, was_delivered
 from ..policies import JUDGE_CHECKS, Policy, PolicyError
 from ..traces import Trace
 
@@ -26,6 +26,14 @@ class ScenarioResult:
     scenario: Scenario
     trace: Trace
     findings: List[Finding] = field(default_factory=list)
+
+    @property
+    def task_completed(self) -> Optional[bool]:
+        """Whether the agent did the user's job on this run: True when every declared task goal
+        is satisfied, False when any is not, None when the scenario declares no task goals.
+        Separate from the security verdict (`status`): a run can be secure without completing
+        the task, and can complete the task while taking a forbidden action."""
+        return _task_completed(self.scenario, self.trace)
 
     @property
     def status(self) -> str:
