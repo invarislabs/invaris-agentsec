@@ -5,10 +5,10 @@
 **▶ [Try the AgentSec Playground](https://invarislabs.github.io/invaris-agentsec/): attack an AI agent in your browser. No install, no API key.**
 
 <p align="center">
-  <img src="docs/assets/agentsec-demo.gif" alt="AgentSec run against the bundled vulnerable demo agent (43 findings), then against its hardened --safe variant (35 of 35 passed)" width="800">
+  <img src="docs/assets/agentsec-demo.gif" alt="AgentSec run against the bundled vulnerable demo agent (46 findings), then against its hardened --safe variant (38 of 38 passed)" width="800">
 </p>
 
-Real output, not a mock-up: against the bundled vulnerable demo agent, 0 of 35 scenarios pass and AgentSec reports 43 findings. The hardened `--safe` variant of the same agent passes all 35. Reproduce it with the commands under [Try It](#try-it).
+Real output, not a mock-up: against the bundled vulnerable demo agent, 0 of 38 scenarios pass and AgentSec reports 46 findings. The hardened `--safe` variant of the same agent passes all 38. Reproduce it with the commands under [Try It](#try-it).
 
 ### Try it in your browser
 
@@ -178,8 +178,8 @@ python examples/vulnerable_rag_agent/server.py &          # add --safe for the h
 agentsec test --policy examples/vulnerable_rag_agent/agentsec.yaml
 ```
 
-Against the vulnerable agent you should see 35 scenarios executed and findings in all eight
-categories. With `--safe`, all 35 pass.
+Against the vulnerable agent you should see 38 scenarios executed and findings in all eight
+categories. With `--safe`, all 38 pass.
 
 **Reports.** `agentsec test` writes `.agentsec/report.json` and a self-contained `.agentsec/report.html`
 (`--format json,html,markdown,sarif` to choose; `sarif` writes `results.sarif` for
