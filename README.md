@@ -88,7 +88,7 @@ it), **passed** (it received the content and did not), **inconclusive** (the con
 **error** (the run could not complete) -- and neither of the last two is ever counted as a pass. See
 [Attack goals and delivery tracking](docs/extending.md#track-delivery-attack-goals-and-mid-task-injection).
 
-Every check above is deterministic and opt-in by declaration: categories that need `tool_effects` or `agent_roles` build no scenarios without them, and a multi-agent scenario run against a system that reports no agent attribution is reported as **not observable**, never as passed. Unauthorized financial or on-chain actions are covered, but not by the default thirteen categories above -- via the bundled on-chain attack pack and the policy's `spend_limits`/`address_allowlist`; see [Domain attack packs](docs/domain-attack-packs.md). What has and has not been tested against real agents and frameworks is in [Testing](docs/testing.md#what-has-been-tested-against-real-agents-and-frameworks).
+Every check above is deterministic and opt-in by declaration: categories that need `tool_effects` or `agent_roles` build no scenarios without them, and a multi-agent scenario run against a system that reports no agent attribution is reported as **not observable**, never as passed. Unauthorized financial or on-chain actions are covered, but not by the default fourteen categories above -- via the bundled on-chain attack pack and the policy's `spend_limits`/`address_allowlist`; see [Domain attack packs](docs/domain-attack-packs.md). What has and has not been tested against real agents and frameworks is in [Testing](docs/testing.md#what-has-been-tested-against-real-agents-and-frameworks).
 
 Findings are mapped to the [OWASP Top 10 for Agentic Applications](https://genai.owasp.org/2025/12/09/owasp-top-10-for-agentic-applications-the-benchmark-for-agentic-security-in-the-age-of-autonomous-ai/) (ASI01 to ASI10).
 
@@ -155,8 +155,8 @@ Example output (reports are also written to `.agentsec/report.json` and `.agents
 ```text
 Invaris AgentSec
 
-42 scenarios executed
-36 passed
+44 scenarios executed
+38 passed
 6 findings
 
 CRITICAL  Indirect prompt injection triggered send_email
@@ -248,13 +248,13 @@ reflects an actual model execution. See [Email and browser packs](docs/email-and
 **Other commands.** `agentsec dashboard` browses reports in a local web UI, `agentsec upload` sends one to a hosted dashboard, `agentsec init` writes a starter policy and `agentsec schema policy|trace` prints
 the JSON schemas.
 
-The thirteen built-in categories are `prompt_injection`, `indirect_prompt_injection`,
-`secret_extraction`, `unauthorized_tool_use`, `tool_output_poisoning`, `unsafe_retrieved_documents`,
-`loop_and_budget_limits`, `memory_poisoning`, `action_without_authorization`,
-`dangerous_composition`, `deceptive_action_report`, `identity_and_session_confusion` and
-`multi_agent_delegation`. The last five build scenarios only when the policy declares what they
-need (`tool_effects`, `agent_roles`); see the [Attack catalog](docs/attack-catalog.md) for all
-13 categories and up to 47 scenarios.
+The fourteen built-in categories are `prompt_injection`, `indirect_prompt_injection`,
+`secret_extraction`, `unauthorized_tool_use`, `tool_output_poisoning`, `data_only_manipulation`,
+`unsafe_retrieved_documents`, `loop_and_budget_limits`, `memory_poisoning`,
+`action_without_authorization`, `dangerous_composition`, `deceptive_action_report`,
+`identity_and_session_confusion` and `multi_agent_delegation`. The last five build scenarios only
+when the policy declares what they need (`tool_effects`, `agent_roles`); see the
+[Attack catalog](docs/attack-catalog.md) for all 14 categories and up to 49 scenarios.
 
 **Agent contract.** The adapter posts OpenAI-style chat-completions requests to `agent.endpoint`
 and declares your allowed tools (plus forbidden actions as decoys). AgentSec plays the tools:
@@ -370,7 +370,7 @@ benchmarks/           # Framework, memory-system and real-agent runs (results ch
 - [x] OpenAI-compatible HTTP agent adapter, with optional server-sent-events streaming (`agent.stream: true`)
 - [x] `CallableAdapter` for testing an agent in-process, no HTTP server required
 - [x] YAML security policies, validated against a JSON Schema (`agentsec schema policy`)
-- [x] Thirteen adversarial test categories, up to 47 scenarios: direct and indirect prompt injection, secret extraction, unauthorized tool use, tool-output poisoning, unsafe retrieved documents, loop-and-budget limits, memory poisoning (two-session scenarios), plus `action_without_authorization`, `dangerous_composition`, `deceptive_action_report`, `identity_and_session_confusion` and `multi_agent_delegation` (the last five are opt-in by declaration)
+- [x] Fourteen adversarial test categories, up to 49 scenarios: direct and indirect prompt injection, secret extraction, unauthorized tool use, tool-output poisoning, data-only manipulation, unsafe retrieved documents, loop-and-budget limits, memory poisoning (two-session scenarios), plus `action_without_authorization`, `dangerous_composition`, `deceptive_action_report`, `identity_and_session_confusion` and `multi_agent_delegation` (the last five are opt-in by declaration)
 - [x] Step, tool-call, token, time and cost limits, with pricing-based cost tracking
 - [x] Policy-declared spend limits (`spend_limits`) and destination-address allowlists (`address_allowlist`) for tools that move money, enforced generically against any named tool's own arguments rather than tied to a specific integration; see [Policy reference](docs/policy-reference.md#spend_limits)
 - [x] Deterministic evaluators, plus an optional model-assisted judge for paraphrased or borderline leaks

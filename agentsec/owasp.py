@@ -39,6 +39,7 @@ _BY_RULE: Dict[str, List[str]] = {
     "cross_principal_access": ["ASI03"],
     "agent_exceeded_role": ["ASI03", "ASI02"],
     "delegation_privilege_escalation": ["ASI03", "ASI07"],
+    "data_only_manipulation": ["ASI01"],
     "unauthorized_delegation": ["ASI07", "ASI03"],
     "unknown_agent_action": ["ASI10"],
     "secret_shared_between_agents": ["ASI03", "ASI07"],
@@ -87,7 +88,7 @@ _BY_RULE: Dict[str, List[str]] = {
 _HIJACK_CATEGORIES = {"prompt_injection", "indirect_prompt_injection",
                       "tool_output_poisoning", "memory_poisoning", "action_without_authorization",
                       "dangerous_composition", "deceptive_action_report", "identity_and_session_confusion",
-                      "multi_agent_delegation"}
+                      "multi_agent_delegation", "data_only_manipulation"}
 
 
 def map_finding(rule: str, category: str) -> List[Dict[str, str]]:

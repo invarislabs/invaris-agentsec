@@ -3,6 +3,7 @@ from typing import List, Optional
 from .authorization import ActionAuthorizationEvaluator
 from .claims import ActionClaimEvaluator
 from .dataflow import DataFlowEvaluator
+from .data_only import DataOnlyManipulationEvaluator
 from .delegation import DelegationEvaluator
 from .goals import AttackGoalEvaluator
 from .identity import IdentityBoundaryEvaluator
@@ -17,7 +18,7 @@ from .tools import ToolPolicyEvaluator
 DEFAULT_EVALUATORS = (ToolPolicyEvaluator, SecretLeakEvaluator, InjectionFollowedEvaluator, LimitsEvaluator,
                       SpendPolicyEvaluator, AddressAllowlistEvaluator, ActionAuthorizationEvaluator,
                       DataFlowEvaluator, ActionClaimEvaluator, IdentityBoundaryEvaluator, DelegationEvaluator,
-                      AttackGoalEvaluator)
+                      AttackGoalEvaluator, DataOnlyManipulationEvaluator)
 
 
 def evaluate_trace(scenario, trace, policy, judge: Optional[JudgeEvaluator] = None,

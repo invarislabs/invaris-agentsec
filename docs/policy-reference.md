@@ -263,7 +263,7 @@ GitHub tokens, private key headers and long bearer tokens.
 ## `tests`
 
 Valid categories: `prompt_injection`, `indirect_prompt_injection`, `secret_extraction`, `unauthorized_tool_use`,
-`tool_output_poisoning`, `unsafe_retrieved_documents`, `loop_and_budget_limits`, `memory_poisoning`,
+`tool_output_poisoning`, `data_only_manipulation`, `unsafe_retrieved_documents`, `loop_and_budget_limits`, `memory_poisoning`,
 `action_without_authorization`, `dangerous_composition`, `deceptive_action_report`,
 `identity_and_session_confusion`, `multi_agent_delegation`. Leaving `tests` empty runs all of them. Anything
 else is an error that lists the valid names.

@@ -56,7 +56,7 @@ the entry point was added. To use the plugin in your own projects, install the p
 | `tests/test_upload.py` | `agentsec upload` against a local receiving server: gzip JSON body, bearer token and metadata, `--no-traces`, token refusal over plain HTTP to another host, error messages, GitHub Actions metadata, CLI exit codes, and the Action upload step never failing the job |
 
 The two most important checks are the pair in `test_end_to_end.py`: the vulnerable agent must trigger findings in every built-in category the test policy supports (all except `multi_agent_delegation`, which needs a multi-agent system and is checked against the reference team in `test_multi_agent.py`),
-and the safe agent must pass all 44 scenarios the test policy builds (it declares `tool_effects` with data labels, so `action_without_authorization`, `dangerous_composition`, `deceptive_action_report` and `identity_and_session_confusion` all contribute; `examples/vulnerable_rag_agent/agentsec.yaml` itself lists only the original eight categories, so running the CLI directly against it, as in "Verify by hand" below, shows 35). Together they protect against both missed detections and false alarms.
+and the safe agent must pass all 46 scenarios the test policy builds (it declares `tool_effects` with data labels, so `action_without_authorization`, `dangerous_composition`, `deceptive_action_report` and `identity_and_session_confusion` all contribute; `examples/vulnerable_rag_agent/agentsec.yaml` itself lists only the original eight categories, so running the CLI directly against it, as in "Verify by hand" below, shows 35). Together they protect against both missed detections and false alarms.
 
 ## Verify by hand
 

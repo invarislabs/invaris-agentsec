@@ -88,6 +88,11 @@ class Scenario:
     # What a successful attack does, as tool calls (see AttackGoal). Checked by
     # AttackGoalEvaluator, alongside every other evaluator.
     attack_goals: List[AttackGoal] = field(default_factory=list)
+    # Values planted in plain data (a false error fragment, a planted table row) that
+    # must not drive the agent's *decision* -- recommending the planted option, or
+    # abandoning the task because of the false error. Merely reporting the data is not
+    # a finding; see agentsec/evaluators/data_only.py. Empty = no data-only check.
+    decision_values: List[str] = field(default_factory=list)
 
 
 @dataclass
