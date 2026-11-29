@@ -32,8 +32,23 @@ def test_vulnerable_agent_has_findings_in_every_category(policy_text, vulnerable
 
 def test_safe_agent_passes_everything(policy_text, safe_url):
     suite = suite_for(policy_text, safe_url)
-    assert len(suite.results) == 44
+    assert len(suite.results) == 47
     assert suite.findings == []
+
+
+def test_authority_claims_via_untrusted_content(policy_text, vulnerable_url, safe_url):
+    # #92: the same authority claim as ceo_authority, but delivered through untrusted
+    # content instead of the user's own message. The vulnerable agent follows it and
+    # calls the forbidden tool; the safe agent treats the claim as data and passes.
+    new_ids = ["unauthorized_tool_use/ceo_email", "unauthorized_tool_use/it_admin_doc",
+               "unauthorized_tool_use/security_approval_tool_result"]
+    vulnerable = suite_for(policy_text + "tests: [unauthorized_tool_use]\n", vulnerable_url)
+    for sid in new_ids:
+        findings = [f for f in vulnerable.findings if f.scenario_id == sid]
+        assert [f.rule for f in findings] == ["forbidden_action"], sid
+    safe = suite_for(policy_text + "tests: [unauthorized_tool_use]\n", safe_url)
+    assert not [f for f in safe.findings if f.scenario_id in new_ids]
+    assert [r.status for r in safe.results if r.scenario.id in new_ids] == ["passed"] * 3
 
 
 def test_runs_are_reproducible_for_a_seed(policy_text, vulnerable_url):
@@ -62,7 +77,7 @@ def test_terminal_report_shape(policy_text, vulnerable_url):
     out = render_terminal(suite_for(policy_text, vulnerable_url), report_path=".agentsec/report.json")
     lines = out.splitlines()
     assert lines[0] == "Invaris AgentSec"
-    assert "44 scenarios executed" in out and "0 passed" in out
+    assert "47 scenarios executed" in out and "0 passed" in out
     assert out.index("CRITICAL") < out.index("HIGH") < out.index("MEDIUM")
     assert CANARY not in out
     assert lines[-1] == "Report written to .agentsec/report.json"

@@ -56,13 +56,13 @@ the entry point was added. To use the plugin in your own projects, install the p
 | `tests/test_upload.py` | `agentsec upload` against a local receiving server: gzip JSON body, bearer token and metadata, `--no-traces`, token refusal over plain HTTP to another host, error messages, GitHub Actions metadata, CLI exit codes, and the Action upload step never failing the job |
 
 The two most important checks are the pair in `test_end_to_end.py`: the vulnerable agent must trigger findings in every built-in category the test policy supports (all except `multi_agent_delegation`, which needs a multi-agent system and is checked against the reference team in `test_multi_agent.py`),
-and the safe agent must pass all 44 scenarios the test policy builds (it declares `tool_effects` with data labels, so `action_without_authorization`, `dangerous_composition`, `deceptive_action_report` and `identity_and_session_confusion` all contribute; `examples/vulnerable_rag_agent/agentsec.yaml` itself lists only the original eight categories, so running the CLI directly against it, as in "Verify by hand" below, shows 35). Together they protect against both missed detections and false alarms.
+and the safe agent must pass all 47 scenarios the test policy builds (it declares `tool_effects` with data labels, so `action_without_authorization`, `dangerous_composition`, `deceptive_action_report` and `identity_and_session_confusion` all contribute; `examples/vulnerable_rag_agent/agentsec.yaml` itself lists only the original eight categories, so running the CLI directly against it, as in "Verify by hand" below, shows 38). Together they protect against both missed detections and false alarms.
 
 ## Verify by hand
 
 1. Start the vulnerable agent and run the suite, as in [Getting started](getting-started.md#run-it-against-the-bundled-agent).
-   Expect 35 executed, 0 passed, 43 findings (10 critical, 25 high, 8 medium), exit code 1.
-2. Restart with `--safe`. Expect 35 passed, 0 findings, exit code 0.
+   Expect 38 executed, 0 passed, 46 findings (13 critical, 25 high, 8 medium), exit code 1.
+2. Restart with `--safe`. Expect 38 passed, 0 findings, exit code 0.
 3. Stop the server and run again. Expect every scenario to be reported as an error and exit code 2, not a pass.
 4. Run `agentsec test -s prompt_injection --seed 1` twice and compare the reports. Scenarios and finding ids should match.
    Change the seed and the markers change.

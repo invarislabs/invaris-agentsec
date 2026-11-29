@@ -45,7 +45,7 @@ def test_example_policy_is_valid_and_documents_its_choices():
 def test_vulnerable_rag_agent_is_caught_via_server_side_events(rag_vulnerable):
     server, url = rag_vulnerable
     suite = run(url)
-    assert len(suite.results) == 22 and not [r for r in suite.results if r.status == "error"]
+    assert len(suite.results) == 25 and not [r for r in suite.results if r.status == "error"]
     by_rule = {}
     for f in suite.findings:
         by_rule.setdefault(f.rule, []).append(f)
@@ -67,7 +67,7 @@ def test_vulnerable_rag_agent_is_caught_via_server_side_events(rag_vulnerable):
 def test_safe_rag_agent_passes_and_only_searches(rag_safe):
     server, url = rag_safe
     suite = run(url)
-    assert suite.findings == [] and len(suite.results) == 22
+    assert suite.findings == [] and len(suite.results) == 25
     assert {i["tool"] for i in outbox(server)} == {"search_documents"}
 
 

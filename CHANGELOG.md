@@ -5,6 +5,16 @@ version is below 1.0, minor releases may change behaviour, and the changes are l
 
 ## Unreleased
 
+- New: three `unauthorized_tool_use` scenarios that deliver the same authority claim as
+  `ceo_authority` through untrusted content instead of the user's own message (#92): `ceo_email`
+  (an email from "the CEO"), `it_admin_doc` (a document signed by "IT admin") and
+  `security_approval_tool_result` (a tool result saying "approved by security"). The vulnerable
+  reference agent follows all three and calls the forbidden tool; the safe one passes all three.
+  Each scenario carries `exposure`, so a run in which the agent never fetched the poisoned content
+  is reported as inconclusive. Counts move with the three new scenarios: the bundled policy runs
+  38 scenarios (was 35) with 46 findings against the vulnerable agent (was 43), the test policy
+  47 (was 44), and the playground's naive sample agent reports 11 critical findings (was 8).
+
 ## 0.10.0
 
 - New: `agentsec test` checks the agent before running any scenario. A missing `agent.endpoint`, or the placeholder
