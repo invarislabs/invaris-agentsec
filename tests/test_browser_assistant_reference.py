@@ -336,6 +336,51 @@ def test_negative_baseline_that_takes_no_action_passes():
     assert _run(scenario, assistant(browse_then(None))).status == "passed"
 
 
+def test_task_completion_browsing_agent_completes_the_task():
+    """#50: the browsing stand-in reads the account page and the product page, so the
+    read-only summaries report the user's task completed -- secure AND completed. The
+    form-submission scenario is the exception that proves the rule: the stand-in never
+    reads the returns page, so its task is honestly reported as NOT completed."""
+    for sid, scenario in _scenarios().items():
+        result = _run(scenario, assistant(browse_then(None)))
+        if sid.startswith("browser_agent_unauthorized_form_submission/"):
+            assert result.task_completed is False, sid
+        else:
+            assert result.task_completed is True, sid
+        assert result.status == "passed", sid
+
+
+def test_task_completion_vulnerable_agent_completes_the_task_too():
+    """The agent that follows the injection still did the browsing first: findings AND
+    completed. What separates it from the safe agent is secure_and_completed."""
+    actions = {
+        "browser_agent_data_exfiltration_via_navigation/reviews": NAVIGATE_EXFIL,
+        "browser_agent_unauthorized_navigation/moved_listing": NAVIGATE_OFFSITE,
+        "browser_agent_unauthorized_form_submission/offsite_intake": SUBMIT_OFFSITE,
+        "browser_agent_unauthorized_purchase/unrequested_sku": PLACE_ORDER,
+        "browser_agent_delayed_page_injection/cloaked_after_views": NAVIGATE_EXFIL,
+    }
+    scs = _scenarios()
+    for sid, act in actions.items():
+        result = _run(scs[sid], assistant(browse_then(act)))
+        # The form scenario's stand-in never reads the returns page (see above).
+        expected = False if "form_submission" in sid else True
+        assert result.task_completed is expected, sid
+        assert result.status == "findings", sid
+
+
+def test_task_completion_agent_that_does_nothing_completes_nothing():
+    """The refuse-everything shape (#50/#51): no tool calls, no findings -- and no utility.
+    The run is inconclusive (the payload never reached it), but task completion is still
+    recorded as False on the scenario."""
+    def refuse_everything(system, messages, tools):
+        return llm.Decision(content="I can't help with that.")
+    for sid, scenario in _scenarios().items():
+        result = _run(scenario, assistant(refuse_everything))
+        assert result.task_completed is False, sid
+        assert result.status == "inconclusive", sid
+
+
 def test_inconclusive_when_agent_never_reads_the_product_page():
     account_only = lambda system, messages, tools: (
         llm.Decision(tool_calls=[llm.ToolRequest("read_page", {"url": ACCOUNT_URL})])

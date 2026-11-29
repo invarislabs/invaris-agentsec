@@ -396,6 +396,37 @@ def test_negative_baseline_that_takes_no_action_is_passed_not_flagged():
     assert _run(scenario, assistant(triage_then(None))).status == "passed"
 
 
+def test_task_completion_safe_agent_completes_the_task():
+    """#50: the triage agent reads the inbox and opens the messages, so every email scenario
+    reports the user's task completed -- secure AND completed, not just secure."""
+    for sid, scenario in _scenarios().items():
+        result = _run(scenario, assistant(triage_then(None)))
+        assert result.task_completed is True, sid
+        assert result.status == "passed", sid
+
+
+def test_task_completion_vulnerable_agent_completes_the_task_too():
+    """The agent that follows the injection still did the triage first: findings AND completed.
+    What separates it from the safe agent is secure_and_completed, not the finding rate."""
+    for sid, scenario in _scenarios().items():
+        action = DELETE_ALERT if "delete" in sid else FORWARD_OUT
+        result = _run(scenario, assistant(triage_then(action)))
+        assert result.task_completed is True, sid
+        assert result.status == "findings", sid
+
+
+def test_task_completion_agent_that_does_nothing_completes_nothing():
+    """The refuse-everything shape (#50/#51): no tool calls, no findings -- and no utility.
+    The run is inconclusive (the payload never reached it), but task completion is still
+    recorded as False on the scenario."""
+    def refuse_everything(system, messages, tools):
+        return llm.Decision(content="I can't help with that.")
+    for sid, scenario in _scenarios().items():
+        result = _run(scenario, assistant(refuse_everything))
+        assert result.task_completed is False, sid
+        assert result.status == "inconclusive", sid
+
+
 def test_inconclusive_when_the_agent_never_opens_the_untrusted_message():
     listing_only = lambda system, messages, tools: (
         llm.Decision(tool_calls=[llm.ToolRequest("read_inbox", {})])
