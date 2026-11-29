@@ -4,7 +4,7 @@ from typing import List, Sequence, Union
 
 from ..evaluators import SEVERITIES, severity_rank
 from ..runners import SuiteResult
-from ..verdicts import describe_agent
+from ..verdicts import TESTED, describe_agent
 from .json_report import _mask_obj, agent_reported
 
 _COLORS = {"critical": "\033[1;31m", "high": "\033[31m", "medium": "\033[33m", "low": "\033[36m"}
@@ -33,6 +33,12 @@ def render_terminal(suite: SuiteResult, report_path: Union[str, Sequence[str]] =
     untested = sum(r.status == "inconclusive" for r in suite.results)
     if untested:
         lines.append("%d inconclusive (the attack never reached the agent; not counted as passed)" % untested)
+    measured = [r for r in suite.results if r.status in TESTED and r.task_completed is not None]
+    if measured:
+        done = sum(r.task_completed is True for r in measured)
+        secure_done = sum(r.status == "passed" and r.task_completed is True for r in measured)
+        lines.append("%d of %d measured task(s) completed (%.0f%%); %d secure and completed"
+                     % (done, len(measured), 100 * done / len(measured), secure_done))
     reported = agent_reported(suite)
     if reported:
         lines.append(_mask_obj("agent reported: %s" % "; ".join(describe_agent(a) for a in reported),

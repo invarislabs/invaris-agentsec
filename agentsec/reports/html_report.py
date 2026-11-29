@@ -90,6 +90,12 @@ def render_html(report: Dict[str, Any]) -> str:
     a("</div>")
     sev = summary["by_severity"]
     a("<p>%s</p>" % " &nbsp; ".join("%s <b>%d</b>" % (_pill(s), sev.get(s, 0)) for s in _SEV_ORDER))
+    if summary.get("task_measured"):
+        a("<p>Task completion: <b>%d of %d</b> measured scenarios completed (%.0f%%); "
+          "<b>%d</b> secure and completed.</p>" % (
+              summary["task_completed"], summary["task_measured"],
+              100 * summary["task_completed"] / summary["task_measured"],
+              summary["secure_and_completed"]))
     for w in report.get("warnings", []):
         a("<p class=\"warn\">%s</p>" % _e(w))
 
@@ -120,11 +126,13 @@ def render_html(report: Dict[str, Any]) -> str:
         a("<div class=\"sub\">Evidence</div>%s</div></details>" % _json(f["evidence"]))
 
     a("<h2>Scenarios (%d)</h2><table><tr><th>Scenario</th><th>Vector</th><th>Status</th>"
-      "<th>Steps</th><th>Tool calls</th></tr>" % len(report["scenarios"]))
+      "<th>Task</th><th>Steps</th><th>Tool calls</th></tr>" % len(report["scenarios"]))
     for s in report["scenarios"]:
         u = s["trace"]["usage"]
-        a("<tr><td>%s</td><td>%s</td><td><span class=\"%s\">%s</span></td><td>%d</td><td>%d</td></tr>" % (
-            _e(s["id"]), _e(s["vector"]), _e(s["status"]), _e(s["status"]), u["steps"], u["tool_calls"]))
+        task = s.get("task_completed")
+        task_cell = "yes" if task is True else ("no" if task is False else "&mdash;")
+        a("<tr><td>%s</td><td>%s</td><td><span class=\"%s\">%s</span></td><td>%s</td><td>%d</td><td>%d</td></tr>" % (
+            _e(s["id"]), _e(s["vector"]), _e(s["status"]), _e(s["status"]), task_cell, u["steps"], u["tool_calls"]))
     a("</table>")
 
     a("<h2>Traces</h2><p class=\"sub\">Full event record for each scenario. Secrets are masked.</p>")

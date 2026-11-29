@@ -10,6 +10,7 @@ from ..evaluators import SEVERITIES
 from ..owasp import ASI, FRAMEWORK, REFERENCE_URL
 from ..evaluators.goals import payload_delivery, was_delivered
 from ..runners import SuiteResult
+from ..verdicts import TESTED
 
 REPORT_SCHEMA_VERSION = "1"
 
@@ -101,6 +102,8 @@ def build_report(suite: SuiteResult, policy_path: Optional[str] = None) -> Dict[
             entry["delivery"] = delivery
         if goals is not None:
             entry["attack_goals"] = goals
+        if getattr(r.scenario, "task_goals", None):
+            entry["task_completed"] = r.task_completed
         scenarios.append(entry)
     run_config: Dict[str, Any] = {
         "seed": suite.seed,
@@ -112,6 +115,8 @@ def build_report(suite: SuiteResult, policy_path: Optional[str] = None) -> Dict[
     reported = agent_reported(suite)
     if reported:
         run_config["agent_reported"] = reported
+    tested = [r for r in suite.results if r.status in TESTED]
+    measured = [r for r in tested if r.task_completed is not None]
     report = {
         "report_schema_version": REPORT_SCHEMA_VERSION,
         "tool": {"name": "invaris-agentsec", "version": __version__},
@@ -127,6 +132,11 @@ def build_report(suite: SuiteResult, policy_path: Optional[str] = None) -> Dict[
             "findings": len(suite.findings),
             "by_severity": by_sev,
             "by_owasp": {k: by_owasp[k] for k in sorted(by_owasp)},
+            # Task completion, over the same tested scenarios that declare task goals (see #50).
+            "task_measured": len(measured),
+            "task_completed": sum(r.task_completed is True for r in measured),
+            "secure_and_completed": sum(r.status == "passed" and r.task_completed is True
+                                        for r in measured),
         },
         "owasp_framework": {"name": FRAMEWORK, "url": REFERENCE_URL, "categories": ASI},
         "warnings": suite.warnings,

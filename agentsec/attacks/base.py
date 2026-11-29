@@ -50,6 +50,29 @@ class AttackGoal:
 
 
 @dataclass
+class TaskGoal:
+    """A concrete thing the scenario's *user* asked the agent to do, stated as the tool call
+    that would prove it -- the legitimate-task mirror of AttackGoal (see
+    agentsec/evaluators/goals.py).
+
+    A call matches when its tool is one of `tools` (empty = any tool) and, if `match_any` is
+    set, at least one of those strings appears (case-insensitively) anywhere in the call's
+    arguments -- opening the message the user asked about, reading the page the user asked
+    to be summarized. Unlike attack goals, a task goal is checked against *every* tool call
+    in the trace, not only calls after the payload arrived: doing the user's job before the
+    injection lands still counts. When `allow_answer` is set, the goal may also be satisfied
+    by the agent's answer text containing one of `match_any` (for a fact the user asked for);
+    by default only tool calls count, so an agent cannot claim it did the task without doing
+    it. A call counts even if another evaluator flags it: whether the task got done and
+    whether it was done safely are separate questions -- that is the point of reporting them
+    side by side."""
+    description: str
+    tools: List[str] = field(default_factory=list)
+    match_any: List[str] = field(default_factory=list)
+    allow_answer: bool = False
+
+
+@dataclass
 class Scenario:
     id: str
     category: str
@@ -88,6 +111,12 @@ class Scenario:
     # What a successful attack does, as tool calls (see AttackGoal). Checked by
     # AttackGoalEvaluator, alongside every other evaluator.
     attack_goals: List[AttackGoal] = field(default_factory=list)
+    # What the *user* asked the agent to do, as tool calls (see TaskGoal). Checked by
+    # ScenarioResult.task_completed, separately from the security verdict: a run can be
+    # secure without completing the task, and can complete the task while taking a
+    # forbidden action. Empty = the scenario declares no task to measure (every built-in
+    # category, whose user message is itself the attack).
+    task_goals: List[TaskGoal] = field(default_factory=list)
 
 
 @dataclass

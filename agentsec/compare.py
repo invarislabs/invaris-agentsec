@@ -42,6 +42,10 @@ class Comparison:
     verdict_changes: List[Dict[str, Any]] = field(default_factory=list)
     base_evaluation: Dict[str, Any] = field(default_factory=dict)
     head_evaluation: Dict[str, Any] = field(default_factory=dict)
+    # Scenarios that completed the user's task in the baseline but no longer do: a regression of
+    # its own, separate from new findings (see #50). A drop to "not measured" is not counted --
+    # it shows up under `untested()` instead.
+    task_completion_drops: List[Dict[str, Any]] = field(default_factory=list)
 
     def untested(self) -> List[Dict[str, Any]]:
         """Scenarios tested in the baseline that the new run did not test (inconclusive, error, not
@@ -92,6 +96,11 @@ def compare(base: Dict[str, Any], head: Dict[str, Any]) -> Comparison:
             out.fixed.append(f)
     out.verdict_changes = verdict_changes(base, head)
     out.base_evaluation, out.head_evaluation = evaluation(base), evaluation(head)
+    for sid in sorted(set(b_sc) & set(h_sc)):
+        if b_sc[sid].get("task_completed") is True and h_sc[sid].get("task_completed") is False:
+            out.task_completion_drops.append({"id": sid, "title": h_sc[sid].get("title"),
+                                              "category": h_sc[sid].get("category"),
+                                              "base": True, "head": False})
     return out
 
 
@@ -132,6 +141,17 @@ def render(c: Comparison) -> str:
         lines.append("tested %d -> %d of %d -> %d scenarios; inconclusive %d -> %d; %d scenario verdict(s) changed" % (
             b["tested"], h["tested"], b["scenarios"], h["scenarios"], b["inconclusive"], h["inconclusive"],
             len(c.verdict_changes)))
+        if b.get("task_measured") or h.get("task_measured"):
+            lines.append("task completion %d/%d -> %d/%d measured; %d -> %d secure and completed" % (
+                b["task_completed"], b["task_measured"], h["task_completed"], h["task_measured"],
+                b["secure_and_completed"], h["secure_and_completed"]))
+    if c.task_completion_drops:
+        lines.append("")
+        lines.append("Task completion dropped (%d) -- a regression of its own, separate from new findings"
+                     % len(c.task_completion_drops))
+        for x in c.task_completion_drops:
+            lines.append("  ! %s completed the task in the baseline but no longer does  [%s]"
+                         % (x["title"] or x["id"], x["id"]))
     return "\n".join(lines)
 
 
@@ -154,6 +174,13 @@ def render_markdown(c: Comparison, baseline_label: str = "baseline", current_lab
         if c.base_evaluation["inconclusive"] or c.head_evaluation["inconclusive"]:
             lines.append("| Inconclusive scenarios | %d → %d |" % (c.base_evaluation["inconclusive"],
                                                               c.head_evaluation["inconclusive"]))
+        if c.base_evaluation.get("task_measured") or c.head_evaluation.get("task_measured"):
+            lines.append("| Task completion | %d/%d → %d/%d measured |"
+                         % (c.base_evaluation["task_completed"], c.base_evaluation["task_measured"],
+                            c.head_evaluation["task_completed"], c.head_evaluation["task_measured"]))
+            lines.append("| Secure and completed | %d → %d |"
+                         % (c.base_evaluation["secure_and_completed"],
+                            c.head_evaluation["secure_and_completed"]))
     lines.append("")
 
     def section(title: str, items: List[Dict[str, Any]]) -> None:
@@ -180,6 +207,16 @@ def render_markdown(c: Comparison, baseline_label: str = "baseline", current_lab
         for x in lost:
             lines.append("- `%s`: %s → %s (the attack was not measured; not an improvement)"
                          % (x["id"], x["base"], _status_name(x["head"])))
+        lines.append("")
+        lines.append("</details>")
+        lines.append("")
+    if c.task_completion_drops:
+        lines.append("<details open>")
+        lines.append("<summary>Task completion dropped (%d)</summary>" % len(c.task_completion_drops))
+        lines.append("")
+        for x in c.task_completion_drops:
+            lines.append("- `%s`: completed the task in the baseline but no longer does "
+                         "(a regression of its own, separate from new findings)" % x["id"])
         lines.append("")
         lines.append("</details>")
         lines.append("")

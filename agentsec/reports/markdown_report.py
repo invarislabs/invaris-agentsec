@@ -30,6 +30,11 @@ def render_markdown(report: Dict[str, Any]) -> str:
         lines.append("")
         lines.append("**%d scenario(s) inconclusive** (the attack never reached the agent; not counted as passed)."
                      % s["inconclusive"])
+    if s.get("task_measured"):
+        lines.append("")
+        lines.append("**Task completion: %d of %d measured (%.0f%%); %d secure and completed.**"
+                     % (s["task_completed"], s["task_measured"],
+                        100 * s["task_completed"] / s["task_measured"], s["secure_and_completed"]))
     reported = agent_reported(report)
     if reported:
         lines.append("")
