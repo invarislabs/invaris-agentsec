@@ -22,6 +22,27 @@ Prefer a notebook? No install, no agent, no API key: attack a small agent in a n
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/invarislabs/invaris-agentsec/blob/main/examples/notebooks/agentsec_real_llm.ipynb)
 
+### Run AgentSec on every pull request
+
+Add this workflow as `.github/workflows/agent-security.yml` in your repo. It runs `agentsec test` on every pull request and fails the check when AgentSec reports findings at or above the default threshold.
+```yaml
+name: agent-security
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  agentsec:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: invarislabs/invaris-agentsec@main
+        with:
+          agent-command: 'agentsec test'
+```
+
+For baseline comparison, PR comments, and SARIF upload, see [docs/github-actions.md](docs/github-actions.md).
+
 ### Quick start
 
 ```bash
