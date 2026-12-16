@@ -5,6 +5,8 @@ version is below 1.0, minor releases may change behaviour, and the changes are l
 
 ## Unreleased
 
+- New: `agentsec test --no-preflight` skips the preliminary agent request while retaining endpoint configuration checks.
+
 ## 0.10.0
 
 - New: `agentsec test` checks the agent before running any scenario. A missing `agent.endpoint`, or the placeholder
